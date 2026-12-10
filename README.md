@@ -2,26 +2,6 @@
 
 Khi một sinh viên đăng ký môn, chương trình Đăng ký phát một sự kiện lên exchange `fanout`. Email, Học phí và Thời khóa biểu mỗi bên có một queue riêng. Ba chương trình chỉ in kết quả ra terminal. Học phí dùng đơn giá 500.000 đồng/tín chỉ. Lịch sử gửi, học phí và danh sách môn được lưu cục bộ bằng SQLite tích hợp sẵn trong Python.
 
-## Chạy trên Windows bằng PowerShell
-
-Mở Docker Desktop. Tại thư mục chứa README, chạy các lệnh sau cho lần cài đầu tiên.
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt
-docker run -d --name dkmon-rabbit -p 127.0.0.1:5672:5672 -p 127.0.0.1:15672:15672 rabbitmq:4-management
-```
-
-Nếu container `dkmon-rabbit` đã tồn tại, dùng `docker start dkmon-rabbit`. Chờ lệnh sau in ra `Ping succeeded` trước khi chạy bài. Bạn có thể xem queue trong [RabbitMQ Management](http://localhost:15672) bằng tài khoản cục bộ `guest`, mật khẩu `guest`.
-
-```powershell
-docker exec dkmon-rabbit rabbitmq-diagnostics -q ping
-```
-
-## Chạy từng câu và chụp ảnh
-
-Trong một cửa sổ PowerShell đủ rộng, chạy **một câu mỗi lần** theo lệnh dưới đây. Mỗi demo mở publisher và subscriber thành các tiến trình riêng, dùng một exchange mới và đọc kết quả qua RabbitMQ. Khi dòng “Đã kiểm tra xong” xuất hiện, nhấn **Win + Shift + S**, khoanh phần lệnh và log theo gợi ý của câu đó. Có thể chạy lại từng câu độc lập. Ảnh dưới đây cho thấy ba queue đang chạy trên RabbitMQ. Mỗi câu bên dưới có ảnh terminal của lần chạy tương ứng.
-
 ![Ba queue Email, Học phí và Thời khóa biểu trong RabbitMQ](image.png)
 
 ### Câu 1. Đăng ký một môn, cả ba bên có nhận được không?
@@ -78,21 +58,3 @@ Nếu cứ cộng tiền sau mỗi lần nhận, môn 3 tín chỉ sẽ bị tí
 
 ![Gửi lại cùng UUID chỉ phát sinh một khoản học phí](image-5.png)
 
-## Tự chạy bốn chương trình
-
-Mở bốn terminal PowerShell cùng thư mục. Trong ba terminal đầu, mỗi terminal chạy **một** lệnh dưới đây. Chờ cả ba in “Sẵn sàng”.
-
-```powershell
-.\.venv\Scripts\python email_sv.py
-.\.venv\Scripts\python hoc_phi.py
-.\.venv\Scripts\python thoi_khoa_bieu.py
-```
-
-Trong terminal thứ tư, tạo đăng ký. Để thử gửi lại, lấy UUID từ dòng kết quả của lệnh đầu và thay vào lệnh thứ hai.
-
-```powershell
-.\.venv\Scripts\python dang_ky.py moi SV01 CSDL 3
-.\.venv\Scripts\python dang_ky.py gui-lai <UUID>
-```
-
-Dùng Ctrl+C để dừng từng subscriber. Khi chạy thủ công, queue mang tên `dang-ky.email`, `dang-ky.hoc-phi`, `dang-ky.tkb`; bạn có thể xem cột **Ready** và **Consumers** trong giao diện quản lý khi thử câu 3. Dữ liệu cục bộ nằm trong `.data/` và được Git bỏ qua.
