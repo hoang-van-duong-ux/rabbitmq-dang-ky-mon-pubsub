@@ -20,7 +20,9 @@ docker exec dkmon-rabbit rabbitmq-diagnostics -q ping
 
 ## Chạy từng câu và chụp ảnh
 
-Trong một cửa sổ PowerShell đủ rộng, chạy **một câu mỗi lần** theo lệnh dưới đây. Mỗi demo mở publisher và subscriber thành các tiến trình riêng, dùng một exchange mới và đọc kết quả qua RabbitMQ. Khi dòng “Đã kiểm tra xong” xuất hiện, nhấn **Win + Shift + S**, khoanh phần lệnh và log theo gợi ý của câu đó. Có thể chạy lại từng câu độc lập. Thư mục [minh-chung](minh-chung/) chứa ảnh chụp phần log thu được từ lần chạy thực tế.
+Trong một cửa sổ PowerShell đủ rộng, chạy **một câu mỗi lần** theo lệnh dưới đây. Mỗi demo mở publisher và subscriber thành các tiến trình riêng, dùng một exchange mới và đọc kết quả qua RabbitMQ. Khi dòng “Đã kiểm tra xong” xuất hiện, nhấn **Win + Shift + S**, khoanh phần lệnh và log theo gợi ý của câu đó. Có thể chạy lại từng câu độc lập. Ảnh dưới đây cho thấy ba queue đang chạy trên RabbitMQ. Mỗi câu bên dưới có ảnh terminal của lần chạy tương ứng.
+
+![Ba queue Email, Học phí và Thời khóa biểu trong RabbitMQ](image.png)
 
 ### Câu 1. Đăng ký một môn, cả ba bên có nhận được không?
 
@@ -32,7 +34,7 @@ Có. Khi SV01 đăng ký CSDL với 3 tín chỉ, Email in xác nhận, Học ph
 
 **Chụp** dòng Đăng ký và ba dòng xử lý có cùng UUID.
 
-![Cùng một mã thông báo ở ba subscriber](minh-chung/cau-1.png)
+![Cùng một mã thông báo ở ba subscriber](image-1.png)
 
 ### Câu 2. Ba chương trình cùng đọc một queue thì sao?
 
@@ -44,7 +46,7 @@ Sáu thông báo được chia cho ba consumer đang đọc queue `thu-chung`. T
 
 **Chụp** ba dòng sẵn sàng cùng tên queue, các cặp gửi–nhận và dòng `Consumers=3 | Ready=0`.
 
-![Ba consumer chia nhau xử lý sáu thông báo](minh-chung/cau-2.png)
+![Ba consumer chia nhau xử lý sáu thông báo](image-2.png)
 
 ### Câu 3. Tắt Học phí, đăng ký năm môn rồi bật lại có nhận đủ không?
 
@@ -56,7 +58,7 @@ Có. Trong lúc Học phí tắt, broker báo `Consumers=0 | Ready=5`. Khi bật
 
 **Chụp** dòng `Ready=5` cùng năm dòng nhận sau khi Học phí bật lại.
 
-![Năm thông báo chờ trong queue và được nhận đủ](minh-chung/cau-3.png)
+![Năm thông báo chờ trong queue và được nhận đủ](image-3.png)
 
 ### Câu 4. Thêm chương trình Thống kê sĩ số có phải sửa Đăng ký không?
 
@@ -68,7 +70,7 @@ Giữ nguyên chương trình Đăng ký và thêm subscriber `thong_ke.py` có 
 
 **Chụp** lượt đăng ký đầu, thời điểm `si-so` sẵn sàng và hai dòng sĩ số tăng dần.
 
-![Thêm queue sĩ số trong lúc publisher vẫn dùng cùng mã nguồn](minh-chung/cau-4.png)
+![Thêm queue sĩ số trong lúc publisher vẫn dùng cùng mã nguồn](image-4.png)
 
 ### Câu 5. Gửi cùng thông báo hai lần có bị cộng học phí hai lần không?
 
@@ -80,7 +82,7 @@ Nếu cứ cộng tiền sau mỗi lần nhận, môn 3 tín chỉ sẽ bị tí
 
 **Chụp** cả hai dòng phát có cùng UUID, dòng “Đã cộng” và dòng “Bỏ qua bản trùng” có cùng tổng tiền.
 
-![Gửi lại cùng UUID chỉ phát sinh một khoản học phí](minh-chung/cau-5.png)
+![Gửi lại cùng UUID chỉ phát sinh một khoản học phí](image-5.png)
 
 ## Tự chạy bốn chương trình
 
